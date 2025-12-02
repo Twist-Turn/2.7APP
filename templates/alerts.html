@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row mb-3">
+  <div class="col-12 d-flex justify-content-between align-items-center">
+    <div>
+      <h2 class="h4 mb-1">Alerts & Anomalies</h2>
+      <p class="text-muted small mb-0">Detected price spikes & crashes with Gemini 2.5 Flash explaining why they matter.</p>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    {% if anomalies %}
+    <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Date</th>
+            <th>Price (₹)</th>
+            <th>z-score</th>
+            <th>Type</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in anomalies %}
+          <tr class="{{ 'table-danger' if a.type == 'spike' else 'table-info' }}">
+            <td>{{ loop.index }}</td>
+            <td>{{ a.date }}</td>
+            <td>{{ a.price }}</td>
+            <td>{{ a.z_score }}</td>
+            <td>{{ a.type|title }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="mb-0 text-muted">No significant anomalies detected.</p>
+    {% endif %}
+  </div>
+</div>
+
+{% if narrative %}
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h6 class="card-title mb-2">Gemini Explanation</h6>
+    <p class="small mb-0">{{ narrative }}</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

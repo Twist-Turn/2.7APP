@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row mb-3">
+  <div class="col-12 d-flex justify-content-between align-items-center">
+    <div>
+      <h2 class="h4 mb-1">Forecast Explorer</h2>
+      <p class="text-muted small mb-0">Run forecasts with scenarios and let Gemini 2.5 Flash explain the results.</p>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label small text-muted">Crop</label>
+            <select class="form-select" name="crop" required>
+              {% for c in crops %}
+              <option value="{{ c }}" {% if result and result.crop == c %}selected{% endif %}>{{ c }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small text-muted">Region</label>
+            <select class="form-select" name="region" required>
+              {% for r in regions %}
+              <option value="{{ r }}" {% if result and result.region == r %}selected{% endif %}>{{ r }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small text-muted">Horizon (days)</label>
+            <input type="number" class="form-control" name="horizon_days" min="7" max="365" value="{{ result and result.history|length or 90 }}">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small text-muted">Scenario</label>
+            <select class="form-select" name="scenario">
+              <option value="baseline">Baseline</option>
+              <option value="drought_shock">Drought Shock</option>
+              <option value="bumper_harvest">Bumper Harvest</option>
+              <option value="export_ban">Export Ban</option>
+              <option value="subsidy_boost">Subsidy Boost</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Run Forecast</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    {% if result %}
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <h6 class="card-title mb-1">{{ result.crop }} in {{ result.region }} • {{ result.scenario.replace('_',' ')|title }}</h6>
+        <small class="text-muted d-block mb-2">{{ result.insights.commentary }}</small>
+        <canvas id="forecastChart"></canvas>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <h6 class="card-title mb-2">Headline Metrics</h6>
+            <ul class="list-unstyled small mb-0">
+              <li><strong>Start price:</strong> ₹ {{ result.insights.start_price }}</li>
+              <li><strong>End price:</strong> ₹ {{ result.insights.end_price }}</li>
+              <li><strong>Change:</strong> {{ result.insights.change_pct }}%</li>
+              <li><strong>Direction:</strong> {{ result.insights.direction|title }}</li>
+              <li><strong>Volatility:</strong> {{ result.insights.volatility_hint|title }}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <h6 class="card-title mb-2">Gemini Narrative</h6>
+            <p class="small mb-0">{{ result.insights.llm_narrative }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const hist = {{ result.history|tojson }};
+      const fut = {{ result.forecast|tojson }};
+      renderCombinedForecastChart("forecastChart", hist, fut);
+    </script>
+    {% else %}
+    <div class="alert alert-info">
+      Run a forecast to see price, supply, and demand projections with Gemini explanations.
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

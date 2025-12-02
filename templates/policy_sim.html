@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row mb-3">
+  <div class="col-12 d-flex justify-content-between align-items-center">
+    <div>
+      <h2 class="h4 mb-1">Policy Optimization Lab</h2>
+      <p class="text-muted small mb-0">RL-style crop mix plus Gemini 2.5 Flash policy narrative.</p>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label small text-muted">Region</label>
+            <select class="form-select" name="region" required>
+              {% for r in regions %}
+              <option value="{{ r }}">{{ r }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small text-muted">Policy Budget (₹)</label>
+            <input type="number" step="0.01" class="form-control" name="policy_budget" value="1000000">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small text-muted">Risk Level (0 = Neutral, 1 = Risk Averse)</label>
+            <input type="range" class="form-range" min="0" max="1" step="0.1" name="risk_level" value="0.5">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small text-muted">Objective Weights</label>
+            <div class="small text-muted mb-1">Profit focus</div>
+            <input type="range" class="form-range" min="0" max="1" step="0.1" name="obj_profit" value="0.5">
+            <div class="small text-muted mb-1">Price stability</div>
+            <input type="range" class="form-range" min="0" max="1" step="0.1" name="obj_stability" value="0.3">
+            <div class="small text-muted mb-1">Sustainability</div>
+            <input type="range" class="form-range" min="0" max="1" step="0.1" name="obj_sustainability" value="0.2">
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Optimize Crop Mix</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    {% if sim_result %}
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <h6 class="card-title mb-2">Recommended Crop Mix for {{ sim_result.region }}</h6>
+        <p class="small text-muted mb-2">{{ sim_result.summary }}</p>
+        <p class="small mb-0"><strong>Gemini policy narrative:</strong><br>{{ sim_result.llm_policy_narrative }}</p>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title mb-2">Allocation Details</h6>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Crop</th>
+                <th>Share</th>
+                <th>Budget (₹)</th>
+                <th>Expected Return (%)</th>
+                <th>Volatility (%)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in sim_result.allocations %}
+              <tr>
+                <td>{{ row.crop }}</td>
+                <td>{{ (row.share * 100) | round(1) }}%</td>
+                <td>{{ row.allocated_budget }}</td>
+                <td>{{ row.expected_return }}</td>
+                <td>{{ row.volatility }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+      Configure region, budget, and objectives, then run the optimizer to see recommended crop allocations and Gemini policy suggestions.
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

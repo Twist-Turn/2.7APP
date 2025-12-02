@@ -1,0 +1,21 @@
+body.bg-body {
+  background-color: #f5f7fb;
+}
+
+.kpi-card {
+  border-radius: 1rem;
+  border: none;
+}
+
+.navbar.bg-primary {
+  background: linear-gradient(90deg, #007bff, #00b894);
+}
+
+.anomaly-list li {
+  padding: 0.25rem 0;
+  border-bottom: 1px dashed rgba(0,0,0,0.05);
+}
+
+.anomaly-list li:last-child {
+  border-bottom: none;
+}
